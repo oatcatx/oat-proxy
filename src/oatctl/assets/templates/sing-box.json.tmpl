@@ -1,0 +1,141 @@
+{
+  "log": {
+    "level": "error",
+    "timestamp": true
+  },
+  "inbounds": [
+    {
+      "type": "hysteria2",
+      "tag": "hy2",
+      "listen": "0.0.0.0",
+      "listen_port": __PROXY_PORT__,
+      "users": [
+        {
+          "name": "oatproxy",
+          "password": "__HY2_PASSWORD__"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "certificate_path": "server.crt",
+        "key_path": "server.key",
+        "min_version": "1.2"
+      }
+    },
+    {
+      "type": "trojan",
+      "tag": "trojan",
+      "listen": "0.0.0.0",
+      "listen_port": __PROXY_PORT__,
+      "users": [
+        {
+          "name": "oatproxy",
+          "password": "__TROJAN_PASSWORD__"
+        }
+      ],
+      "tls": {
+        "enabled": true,
+        "certificate_path": "server.crt",
+        "key_path": "server.key",
+        "min_version": "1.2"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "direct",
+      "tag": "direct"
+    }
+  ],
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ],
+    "strategy": "ipv4_only"
+  },
+  "route": {
+    "default_domain_resolver": "local",
+    "rules": [
+      {
+        "domain_suffix": [
+          "internal",
+          "localhost",
+          "local"
+        ],
+        "action": "reject"
+      },
+      {
+        "ip_is_private": true,
+        "action": "reject"
+      },
+      {
+        "ip_cidr": [
+          "0.0.0.0/8",
+          "10.0.0.0/8",
+          "100.64.0.0/10",
+          "127.0.0.0/8",
+          "169.254.0.0/16",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "198.18.0.0/15",
+          "224.0.0.0/4",
+          "240.0.0.0/4",
+          "::/128",
+          "::1/128",
+          "fc00::/7",
+          "fe80::/10",
+          "ff00::/8"
+        ],
+        "action": "reject"
+      },
+      {
+        "domain_regex": [
+          ".+"
+        ],
+        "action": "resolve",
+        "strategy": "ipv4_only"
+      },
+      {
+        "ip_is_private": true,
+        "action": "reject"
+      },
+      {
+        "ip_cidr": [
+          "0.0.0.0/8",
+          "10.0.0.0/8",
+          "100.64.0.0/10",
+          "127.0.0.0/8",
+          "169.254.0.0/16",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "198.18.0.0/15",
+          "224.0.0.0/4",
+          "240.0.0.0/4",
+          "::/128",
+          "::1/128",
+          "fc00::/7",
+          "fe80::/10",
+          "ff00::/8"
+        ],
+        "action": "reject"
+      }
+    ],
+    "final": "direct"
+  },
+  "services": [
+    {
+      "type": "api",
+      "tag": "stats",
+      "listen": "127.0.0.1",
+      "listen_port": 19090,
+      "secret": "__STATS_SECRET__",
+      "dashboard": false,
+      "access_control_allow_origin": [
+        "https://localhost"
+      ]
+    }
+  ]
+}

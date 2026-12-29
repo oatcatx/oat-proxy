@@ -1,0 +1,49 @@
+[Unit]
+Description=OatProxy sing-box proxy (Hysteria 2 and Trojan)
+Wants=network-online.target
+After=network-online.target
+Conflicts=concord.service mihomo.service
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+[Service]
+User=oat-proxy
+Group=oat-proxy
+WorkingDirectory=__OAT_HOME__/state/sing-box
+ExecStartPre=+/usr/bin/install -d -o oat-proxy -g oat-proxy -m 0700 __OAT_HOME__/state/sing-box
+ExecStartPre=+/usr/bin/install -o oat-proxy -g oat-proxy -m 0600 __OAT_HOME__/config/proxy/server.crt __OAT_HOME__/config/proxy/server.key __OAT_HOME__/state/sing-box/
+ExecStartPre=__OAT_HOME__/bin/sing-box check -c __OAT_HOME__/config/proxy/sing-box.json
+ExecStart=__OAT_HOME__/bin/sing-box run -c __OAT_HOME__/config/proxy/sing-box.json
+Restart=on-failure
+RestartSec=3
+Environment=GOMEMLIMIT=108MiB GOMAXPROCS=2
+LimitNOFILE=32768
+LimitCORE=0
+MemoryHigh=160M
+MemoryMax=224M
+TasksMax=96
+UMask=0077
+CapabilityBoundingSet=
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=__OAT_HOME__/bin/sing-box
+BindReadOnlyPaths=__OAT_HOME__/config/proxy
+BindPaths=__OAT_HOME__/state/sing-box
+ReadWritePaths=__OAT_HOME__/state/sing-box
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

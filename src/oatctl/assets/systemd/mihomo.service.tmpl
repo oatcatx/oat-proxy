@@ -1,0 +1,49 @@
+[Unit]
+Description=OatProxy mihomo proxy (Hysteria 2 and Trojan)
+Wants=network-online.target
+After=network-online.target
+Conflicts=concord.service sing-box.service
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+[Service]
+User=oat-proxy
+Group=oat-proxy
+WorkingDirectory=__OAT_HOME__/state/mihomo
+ExecStartPre=+/usr/bin/install -d -o oat-proxy -g oat-proxy -m 0700 __OAT_HOME__/state/mihomo
+ExecStartPre=+/usr/bin/install -o oat-proxy -g oat-proxy -m 0600 __OAT_HOME__/config/proxy/server.crt __OAT_HOME__/config/proxy/server.key __OAT_HOME__/state/mihomo/
+ExecStartPre=__OAT_HOME__/bin/mihomo -t -d __OAT_HOME__/state/mihomo -f __OAT_HOME__/config/proxy/config.yaml
+ExecStart=__OAT_HOME__/bin/mihomo -d __OAT_HOME__/state/mihomo -f __OAT_HOME__/config/proxy/config.yaml
+Restart=on-failure
+RestartSec=3
+Environment=GOMEMLIMIT=108MiB GOMAXPROCS=2 SAFE_PATHS=__OAT_HOME__/config/proxy
+LimitNOFILE=32768
+LimitCORE=0
+MemoryHigh=160M
+MemoryMax=224M
+TasksMax=96
+UMask=0077
+CapabilityBoundingSet=
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=__OAT_HOME__/bin/mihomo
+BindReadOnlyPaths=__OAT_HOME__/config/proxy
+BindPaths=__OAT_HOME__/state/mihomo
+ReadWritePaths=__OAT_HOME__/state/mihomo
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,85 @@
+{{template "head" .}}
+<body>
+{{template "symbols" .}}
+{{template "topbar" .}}
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="title"><h1>Accounts</h1><span class="badge ok">{{.UserCountText}}</span></div>
+      <p class="meta">{{if .UsersFile}}Stored in {{.UsersFile}}{{else}}Role-based access control{{end}}</p>
+    </div>
+  </section>
+
+  {{template "alerts" .}}
+
+  <section class="panel section-gap">
+    <div class="chartHead"><h2>Add account</h2></div>
+    <form method="POST" action="/accounts/create" class="inline-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="field"><span>Username</span><input name="username" type="text" required maxlength="32" placeholder="alice"></label>
+      <label class="field"><span>Password</span><input name="password" type="password" required minlength="4" maxlength="128" placeholder="4+ chars"></label>
+      <label class="field"><span>Role</span>
+        <select name="role">
+          <option value="user">user (view only)</option>
+          <option value="admin">admin (full control)</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-primary">Create</button>
+    </form>
+  </section>
+
+  <section class="panel section-gap">
+    <div class="chartHead"><h2>Users</h2><span class="meta-inline">Only admin can switch kernels, disconnect clients, or manage accounts</span></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Username</th><th>Role</th><th>Updated</th><th class="col-act">Actions</th></tr></thead>
+        <tbody>
+          {{range .Users}}
+          <tr>
+            <td class="mono">{{.Username}}{{if .IsSelf}} (you){{end}}</td>
+            <td><span class="role-chip {{if .IsAdmin}}is-admin{{else}}is-user{{end}}">{{.Role}}</span></td>
+            <td class="mono">{{.Updated}}</td>
+            <td class="col-act">
+              <div class="row-actions">
+                {{if .IsSelf}}<a href="/password" class="btn-xs btn-ghost">Password</a>
+                {{else}}<a href="/accounts?pw_user={{.Username}}" class="btn-xs btn-ghost">Password</a>{{end}}
+                {{if .IsLastAdmin}}<span class="btn-xs btn-ghost is-disabled">Set {{.NextRole}}</span>
+                {{else}}<a href="/accounts?confirm_role={{.Username}}&amp;to={{.NextRole}}" class="btn-xs btn-ghost">Set {{.NextRole}}</a>{{end}}
+                <a href="/accounts?confirm_revoke={{.Username}}" class="btn-xs btn-ghost" title="Revoke active web sessions">Sign out</a>
+                {{if or .IsSelf .IsLastAdmin}}<span class="btn-xs btn-danger-soft is-disabled">Delete</span>
+                {{else}}<a href="/accounts?confirm_delete={{.Username}}" class="btn-xs btn-danger-soft">Delete</a>{{end}}
+              </div>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {{template "footer" .}}
+</main>
+
+{{template "confirm" .}}
+
+{{if .PWModalUser}}
+<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwModalTitle">
+  <div class="modal-box">
+    <h3 id="pwModalTitle">Reset password for {{.PWModalUser}}</h3>
+    <form method="POST" action="/accounts/update" class="auth-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="username" value="{{.PWModalUser}}">
+      <label class="field">
+        <span>New password</span>
+        <input name="password" type="password" autocomplete="new-password" required minlength="4" maxlength="128" autofocus placeholder="4+ characters">
+      </label>
+      <div class="modal-actions">
+        <a href="/accounts" class="btn-secondary">Cancel</a>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+{{end}}
+</body>
+</html>

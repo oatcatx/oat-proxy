@@ -1,0 +1,83 @@
+# Shared server configuration for both concord (Rust) and mihomo (Go)
+# Managed via: oatkernel [status|switch|update|reload|test]
+
+mode: rule
+log-level: error
+ipv6: false
+allow-lan: false
+geo-auto-update: false
+geodata-loader: memconservative
+
+profile:
+  store-selected: false
+  store-fake-ip: false
+
+external-controller: 127.0.0.1:19090
+secret: "__STATS_SECRET__"
+
+dns:
+  enable: true
+  ipv6: false
+  use-hosts: true
+  use-system-hosts: true
+  enhanced-mode: normal
+  nameserver:
+    - system
+
+listeners:
+  - name: hy2
+    type: hysteria2
+    listen: 0.0.0.0
+    port: __PROXY_PORT__
+    users:
+      oatproxy: "__HY2_PASSWORD__"
+    certificate: server.crt
+    private-key: server.key
+
+  - name: trojan
+    type: trojan
+    listen: 0.0.0.0
+    port: __PROXY_PORT__
+    users:
+      - username: oatproxy
+        password: "__TROJAN_PASSWORD__"
+    certificate: server.crt
+    private-key: server.key
+
+rules:
+  # 1. Pre-resolve: block local/cloud metadata domains and direct private/bogon IPs
+  - DOMAIN-SUFFIX,internal,REJECT
+  - DOMAIN-SUFFIX,localhost,REJECT
+  - DOMAIN-SUFFIX,local,REJECT
+  - IP-CIDR,0.0.0.0/8,REJECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,REJECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,REJECT,no-resolve
+  - IP-CIDR,127.0.0.0/8,REJECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,REJECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,REJECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,REJECT,no-resolve
+  - IP-CIDR,198.18.0.0/15,REJECT,no-resolve
+  - IP-CIDR,224.0.0.0/4,REJECT,no-resolve
+  - IP-CIDR,240.0.0.0/4,REJECT,no-resolve
+  - IP-CIDR6,::/128,REJECT,no-resolve
+  - IP-CIDR6,::1/128,REJECT,no-resolve
+  - IP-CIDR6,fc00::/7,REJECT,no-resolve
+  - IP-CIDR6,fe80::/10,REJECT,no-resolve
+  - IP-CIDR6,ff00::/8,REJECT,no-resolve
+  # 2. Post-resolve: resolve domains and block DNS-rebinding to private/bogon IPs
+  - IP-CIDR,0.0.0.0/8,REJECT
+  - IP-CIDR,10.0.0.0/8,REJECT
+  - IP-CIDR,100.64.0.0/10,REJECT
+  - IP-CIDR,127.0.0.0/8,REJECT
+  - IP-CIDR,169.254.0.0/16,REJECT
+  - IP-CIDR,172.16.0.0/12,REJECT
+  - IP-CIDR,192.168.0.0/16,REJECT
+  - IP-CIDR,198.18.0.0/15,REJECT
+  - IP-CIDR,224.0.0.0/4,REJECT
+  - IP-CIDR,240.0.0.0/4,REJECT
+  - IP-CIDR6,::/128,REJECT
+  - IP-CIDR6,::1/128,REJECT
+  - IP-CIDR6,fc00::/7,REJECT
+  - IP-CIDR6,fe80::/10,REJECT
+  - IP-CIDR6,ff00::/8,REJECT
+  - MATCH,DIRECT

@@ -1,0 +1,15 @@
+# Runtime secrets, certificates, generated configs, and state
+config/
+state/
+/web/
+
+# Compiled & downloaded binaries
+bin/
+src/dist/
+src/oatop/target/
+
+# Archives & local OS artifacts
+*.tar.gz
+*.sha256
+.DS_Store
+._*

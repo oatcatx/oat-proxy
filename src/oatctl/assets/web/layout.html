@@ -1,0 +1,77 @@
+{{define "brand"}}OatProxy{{end}}
+
+{{define "head"}}<!doctype html>
+<html lang="en"{{if .Dark}} class="dark"{{end}}>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}}</title>
+<link href="/icon.svg" rel="icon" type="image/svg+xml">
+<link href="/style.css" rel="stylesheet">
+<script src="/app.js" defer></script>
+</head>{{end}}
+
+{{define "symbols"}}<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="down-icon" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 17v3h16v-3"/></symbol>
+<symbol id="up-icon" viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 17v3h16v-3"/></symbol>
+<symbol id="online-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 11h2l2-3 2 5 2-3h2"/></symbol>
+<symbol id="usage-icon" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11zM15 3v6h6a8 8 0 0 0-6-6Z"/></symbol>
+<symbol id="reload-icon" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6m11-5a8.5 8.5 0 0 0-16-1m0 7a8.5 8.5 0 0 0 16 1"/></symbol>
+<symbol id="moon-icon" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.6a9 9 0 1 0 11 10.9Z"/></symbol>
+<symbol id="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="lock-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="logout-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9"/></symbol>
+<symbol id="user-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></symbol>
+</defs></svg>{{end}}
+
+{{define "topbar"}}<header>
+  <div class="wrap bar">
+    <a href="/" class="brand-link"><img src="/icon.svg" alt="" width="34" height="34"><strong>{{template "brand"}}</strong></a>
+    <nav class="nav" aria-label="Main views">
+      <a href="/"{{if eq .ActiveNav "monitor"}} aria-current="page"{{end}}>Monitor</a>
+      {{if .IsAdmin}}<a href="/connections"{{if eq .ActiveNav "connections"}} aria-current="page"{{end}}>Connections</a>{{end}}
+      {{if .IsAdmin}}<a href="/accounts"{{if eq .ActiveNav "accounts"}} aria-current="page"{{end}}>Accounts</a>{{end}}
+    </nav>
+    <div class="spacer"></div>
+    <a href="/password" class="user-pill{{if eq .ActiveNav "password"}} is-active{{end}}" title="Change password">
+      <svg><use href="#user-icon"/></svg>
+      <span>{{.User}}</span>
+      <em class="role-chip {{if .IsAdmin}}is-admin{{else}}is-user{{end}}">{{.Role}}</em>
+    </a>
+    <form method="POST" action="/theme" class="inline-btn-form js-theme-form">
+      <input type="hidden" name="next" value="{{.CurrentPath}}">
+      <button type="submit" class="icon" aria-label="Toggle light and dark mode" title="Toggle light and dark mode"><svg><use href="{{if .Dark}}#sun-icon{{else}}#moon-icon{{end}}"/></svg></button>
+    </form>
+    <form method="POST" action="/logout" class="inline-btn-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="icon" aria-label="Sign out" title="Sign out"><svg><use href="#logout-icon"/></svg></button>
+    </form>
+  </div>
+</header>{{end}}
+
+{{define "alerts"}}
+{{if .OKMsg}}<p class="alert ok" role="status">{{.OKMsg}}</p>{{end}}
+{{if .InfoMsg}}<p class="alert info" role="status">{{.InfoMsg}}</p>{{end}}
+{{if .ErrMsg}}<p class="alert" role="alert">{{.ErrMsg}}</p>{{end}}
+{{end}}
+
+{{define "confirm"}}{{if .Confirm}}
+<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-box">
+    <h3 id="confirmTitle">{{.Confirm.Title}}</h3>
+    <p>{{.Confirm.Desc}}</p>
+    <div class="modal-actions">
+      <a href="{{.Confirm.CancelHref}}" class="btn-secondary">Cancel</a>
+      <form method="POST" action="{{.Confirm.Action}}" class="inline-btn-form">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        {{range $k, $v := .Confirm.Fields}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}
+        <button type="submit" class="{{if .Confirm.Danger}}btn-danger{{else}}btn-primary{{end}}">{{.Confirm.SubmitLabel}}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{{end}}{{end}}
+
+{{define "footer"}}<footer>
+  <span>Sampled every 5 seconds · 7 days of history · Live partial updates</span>
+  <span>{{template "brand"}} · {{if .Engine}}{{.Engine}}{{else}}proxy{{end}} · HY2 + Trojan</span>
+</footer>{{end}}

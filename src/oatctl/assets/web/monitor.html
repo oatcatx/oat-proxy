@@ -1,0 +1,217 @@
+{{define "monitor_kernels"}}
+{{range .Kernels}}
+  {{if .Active}}<span class="kernel-active" data-kernel="{{.Name}}">{{.Name}}</span>
+  {{else}}<a href="{{.Href}}" data-kernel="{{.Name}}" data-confirm="{{.Prompt}}" title="Switch to {{.Name}}">{{.Name}}</a>{{end}}
+{{end}}
+{{end}}
+
+{{define "monitor_cards"}}
+  <section class="scope-bar" aria-label="Summary time window">
+    <div class="scope-since">
+      <span class="scope-dot"></span>
+      <span>All-time ledger{{if .SinceShort}} since <strong title="{{.SinceFull}} UTC+8">{{.SinceShort}} UTC+8</strong>{{end}}</span>
+    </div>
+    <div class="scope-window">
+      <span class="scope-label">Summary window</span>
+      <div class="ranges" role="group" aria-label="Summary cards time window">
+        <a href="/?range=15m&amp;chart={{.ChartRange}}{{if .Paused}}&amp;pause=1{{end}}" data-card-range="15m"{{if eq .Range "15m"}} aria-current="page"{{end}}>15m</a>
+        <a href="/?range=1h&amp;chart={{.ChartRange}}{{if .Paused}}&amp;pause=1{{end}}" data-card-range="1h"{{if eq .Range "1h"}} aria-current="page"{{end}}>1h</a>
+        <a href="/?range=24h&amp;chart={{.ChartRange}}{{if .Paused}}&amp;pause=1{{end}}" data-card-range="24h"{{if eq .Range "24h"}} aria-current="page"{{end}}>24h</a>
+        <a href="/?range=7d&amp;chart={{.ChartRange}}{{if .Paused}}&amp;pause=1{{end}}" data-card-range="7d"{{if eq .Range "7d"}} aria-current="page"{{end}}>7d</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="keys" aria-label="Key metrics">
+    <article class="card blue">
+      <div class="label"><span class="glyph"><svg><use href="#down-icon"/></svg></span><span>Download</span><span class="tag">5s rate</span></div>
+      <div class="value"><b>{{.DownVal}}</b><small>{{.DownUnit}}</small></div>
+      <div class="card-meta">
+        <span>In {{.Range}} <strong>{{.SumDown}}</strong></span>
+        <span>Avg rate <strong>{{.AvgDown}}</strong></span>
+        <span{{if .SinceFull}} title="All time since {{.SinceFull}} UTC+8"{{end}}>All time <strong>{{.TotalDown}}</strong></span>
+      </div>
+    </article>
+    <article class="card violet">
+      <div class="label"><span class="glyph"><svg><use href="#up-icon"/></svg></span><span>Upload</span><span class="tag">5s rate</span></div>
+      <div class="value"><b>{{.UpVal}}</b><small>{{.UpUnit}}</small></div>
+      <div class="card-meta">
+        <span>In {{.Range}} <strong>{{.SumUp}}</strong></span>
+        <span>Avg rate <strong>{{.AvgUp}}</strong></span>
+        <span{{if .SinceFull}} title="All time since {{.SinceFull}} UTC+8"{{end}}>All time <strong>{{.TotalUp}}</strong></span>
+      </div>
+    </article>
+    <article class="card green">
+      <div class="label"><span class="glyph"><svg><use href="#online-icon"/></svg></span><span>Active IPs</span><span class="tag">Live</span></div>
+      <div class="value"><b>{{.Clients}}</b></div>
+      <div class="card-meta">
+        <span>TCP streams <strong>{{.Streams}}</strong></span>
+        <span>UDP flows <strong>{{.UDPFlows}}</strong></span>
+        <span>Peak ({{.Range}}) <strong>{{.PeakIPs}}</strong></span>
+      </div>
+    </article>
+    <article class="card orange">
+      <div class="label"><span class="glyph"><svg><use href="#usage-icon"/></svg></span><span>Total traffic</span><span class="tag">In {{.Range}}</span></div>
+      <div class="value"><b>{{.PeriodVal}}</b><small>{{.PeriodUnit}}</small></div>
+      <div class="card-meta">
+        <span>Avg rate <strong>{{.AvgTotal}}</strong></span>
+        <span>Down / Up <strong>{{.DownUpSplit}}</strong></span>
+        <span{{if .SinceFull}} title="All time since {{.SinceFull}} UTC+8"{{end}}>All time <strong>{{.AllTimeTotal}}</strong></span>
+      </div>
+    </article>
+  </section>
+
+  <section class="protocols" aria-label="Active connections and traffic by inbound">
+    <article class="protocol blue">
+      <div class="protocolHead">
+        <h2>Hysteria 2</h2><span>UDP {{.ProxyPort}}</span>
+        <div class="connections">Connections <strong>{{.HY2.Flows}}</strong></div>
+      </div>
+      <div><span>Active IPs</span><strong>{{.HY2.Clients}}</strong></div>
+      <div><span>TCP</span><strong>{{.HY2.TCP}}</strong></div>
+      <div><span>UDP</span><strong>{{.HY2.UDP}}</strong></div>
+      <div><span>Download</span><strong>{{.HY2.Down}}</strong></div>
+      <div><span>Upload</span><strong>{{.HY2.Up}}</strong></div>
+      <div{{if .SinceFull}} title="All time since {{.SinceFull}} UTC+8"{{end}}><span>All time</span><strong>{{.HY2.Total}}</strong></div>
+      <div class="peer-box">
+        <div class="peer-head"><span>By client IP</span><span>In {{.Range}}</span></div>
+        {{if .HY2.Peers}}
+        <div class="peer-list">
+          {{range .HY2.Peers}}
+          <div class="peer-row">
+            <span class="peer-ip mono"><i class="peer-dot{{if .Online}} on{{end}}"></i>{{.IP}}</span>
+            <span class="peer-flows" title="TCP {{.TCP}} · UDP {{.UDP}}">{{.Flows}} flows</span>
+            <span class="peer-rates mono">↓ {{.Down}} · ↑ {{.Up}}</span>
+            <strong class="peer-vol mono" title="{{.WinTooltip}} · Session {{.AllTotal}}">{{.WinTotal}}</strong>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="peer-empty">No client activity in {{.Range}}</p>
+        {{end}}
+      </div>
+    </article>
+    <article class="protocol violet">
+      <div class="protocolHead">
+        <h2>Trojan</h2><span>TCP {{.ProxyPort}}</span>
+        <div class="connections">Connections <strong>{{.Trojan.Flows}}</strong></div>
+      </div>
+      <div><span>Active IPs</span><strong>{{.Trojan.Clients}}</strong></div>
+      <div><span>TCP</span><strong>{{.Trojan.TCP}}</strong></div>
+      <div><span>UDP</span><strong>{{.Trojan.UDP}}</strong></div>
+      <div><span>Download</span><strong>{{.Trojan.Down}}</strong></div>
+      <div><span>Upload</span><strong>{{.Trojan.Up}}</strong></div>
+      <div{{if .SinceFull}} title="All time since {{.SinceFull}} UTC+8"{{end}}><span>All time</span><strong>{{.Trojan.Total}}</strong></div>
+      <div class="peer-box">
+        <div class="peer-head"><span>By client IP</span><span>In {{.Range}}</span></div>
+        {{if .Trojan.Peers}}
+        <div class="peer-list">
+          {{range .Trojan.Peers}}
+          <div class="peer-row">
+            <span class="peer-ip mono"><i class="peer-dot{{if .Online}} on{{end}}"></i>{{.IP}}</span>
+            <span class="peer-flows" title="TCP {{.TCP}} · UDP {{.UDP}}">{{.Flows}} flows</span>
+            <span class="peer-rates mono">↓ {{.Down}} · ↑ {{.Up}}</span>
+            <strong class="peer-vol mono" title="{{.WinTooltip}} · Session {{.AllTotal}}">{{.WinTotal}}</strong>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="peer-empty">No client activity in {{.Range}}</p>
+        {{end}}
+      </div>
+    </article>
+  </section>
+{{end}}
+
+{{define "monitor_chart"}}
+  <div class="chartHead">
+    <h2>Traffic</h2>
+    <div class="ranges" role="group" aria-label="Traffic graph time range">
+      <a href="/?range={{.Range}}&amp;chart=15m{{if .Paused}}&amp;pause=1{{end}}" data-chart-range="15m"{{if eq .ChartRange "15m"}} aria-current="page"{{end}}>15m</a>
+      <a href="/?range={{.Range}}&amp;chart=1h{{if .Paused}}&amp;pause=1{{end}}" data-chart-range="1h"{{if eq .ChartRange "1h"}} aria-current="page"{{end}}>1h</a>
+      <a href="/?range={{.Range}}&amp;chart=24h{{if .Paused}}&amp;pause=1{{end}}" data-chart-range="24h"{{if eq .ChartRange "24h"}} aria-current="page"{{end}}>24h</a>
+      <a href="/?range={{.Range}}&amp;chart=7d{{if .Paused}}&amp;pause=1{{end}}" data-chart-range="7d"{{if eq .ChartRange "7d"}} aria-current="page"{{end}}>7d</a>
+    </div>
+  </div>
+  <div class="legend"><span class="dot blue">Download</span><span class="dot violet">Upload</span><div class="spacer"></div><span>{{.ChartStepText}}</span></div>
+  <div class="plot-svg">{{.ChartSVG}}<div class="chart-tip" hidden></div></div>
+  <div class="summary">
+    <div>Downloaded ({{.ChartRange}})<strong>{{.ChartSumDown}}</strong></div>
+    <div>Uploaded ({{.ChartRange}})<strong>{{.ChartSumUp}}</strong></div>
+    <div>Total ({{.ChartRange}})<strong>{{.ChartTotal}}</strong></div>
+    <div>Peak IPs ({{.ChartRange}})<strong>{{.ChartPeakIPs}}</strong></div>
+  </div>
+{{end}}
+
+{{define "monitor_host"}}
+  <div class="chartHead"><h2>Host resources</h2><span class="machine">{{.MachineBadge}}</span></div>
+  <div class="meter blue"><div><strong>CPU</strong><b>{{.CPUPct}}</b></div><progress max="100" value="{{.CPUVal}}" aria-label="CPU usage"></progress><p>{{.CPUText}}</p></div>
+  <div class="meter violet"><div><strong>Memory</strong><b>{{.RAMPct}}</b></div><progress max="100" value="{{.RAMVal}}" aria-label="Memory usage"></progress><p>{{.RAMText}}</p></div>
+  <div class="meter green"><div><strong>Disk</strong><b>{{.DiskPct}}</b></div><progress max="100" value="{{.DiskVal}}" aria-label="Disk usage"></progress><p>{{.DiskText}}</p></div>
+  <dl>
+    <div><dt>{{.SvcMemLabel}}</dt><dd>{{.SvcMem}}</dd></div>
+    <div><dt>Service uptime</dt><dd>{{.SvcTime}}</dd></div>
+    <div><dt>Host uptime</dt><dd>{{.BootTime}}</dd></div>
+  </dl>
+{{end}}
+
+{{template "head" .}}
+<body data-page="monitor" data-range="{{.Range}}" data-chart="{{.ChartRange}}" data-paused="{{if .Paused}}1{{else}}0{{end}}" data-engine="{{.Engine}}">
+{{template "symbols" .}}
+{{template "topbar" .}}
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="title">
+        <h1 id="hero-title"><span>{{.HostName}}</span>{{if .Engine}}<span class="title-sep">/</span><span class="title-kernel">{{.Engine}}</span>{{end}}</h1>
+        <span id="state-badge" class="badge {{if .StateOK}}ok{{else}}bad{{end}}">{{.StateLabel}}</span>
+      </div>
+      <p id="meta-line" class="meta">{{range $i, $part := .MetaParts}}{{if gt $i 0}}<i></i>{{end}}{{$part}}{{end}}</p>
+    </div>
+    <div class="controls">
+      {{if .IsAdmin}}
+      <div id="kernel-group" class="kernels" role="group" aria-label="Proxy kernel">
+        {{template "monitor_kernels" .}}
+      </div>
+      {{end}}
+      <div class="updated">
+        <span id="stamp-text">{{.StampText}}</span>
+        {{if .Paused}}<a id="pause-btn" href="/?range={{.Range}}&amp;chart={{.ChartRange}}" class="btn-xs btn-ghost" title="Resume 5s auto-refresh">Resume</a>
+        {{else}}<a id="pause-btn" href="/?range={{.Range}}&amp;chart={{.ChartRange}}&amp;pause=1" class="btn-xs btn-ghost" title="Pause auto-refresh">Pause</a>{{end}}
+        <a id="reload-btn" href="/?range={{.Range}}&amp;chart={{.ChartRange}}{{if .Paused}}&amp;pause=1{{end}}" class="icon" aria-label="Refresh now" title="Refresh now"><svg><use href="#reload-icon"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  {{template "alerts" .}}
+  <p id="live-notice" class="alert ok" role="status" hidden></p>
+  <p id="live-alert" class="alert" role="alert" hidden></p>
+
+  <div id="monitor-cards">
+    {{template "monitor_cards" .}}
+  </div>
+
+  <div class="panels">
+    <section id="monitor-chart" class="chart panel">
+      {{template "monitor_chart" .}}
+    </section>
+    <section id="monitor-host" class="panel resources">
+      {{template "monitor_host" .}}
+    </section>
+  </div>
+
+  {{template "footer" .}}
+</main>
+{{template "confirm" .}}
+{{if .IsAdmin}}
+<dialog id="js-confirm-dialog" class="modal">
+  <h3 id="js-confirm-title">Switch proxy kernel</h3>
+  <p id="js-confirm-desc"></p>
+  <div class="modal-actions">
+    <button type="button" id="js-confirm-cancel" class="btn-secondary">Cancel</button>
+    <button type="button" id="js-confirm-ok" class="btn-primary">Switch</button>
+  </div>
+</dialog>
+{{end}}
+</body>
+</html>

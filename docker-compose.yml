@@ -1,0 +1,48 @@
+# OatProxy Docker Compose
+#
+# Production on Linux VPS (RECOMMENDED: network_mode: host preserves real client IPs
+# and avoids Docker UDP/QUIC NAT overhead for Hysteria 2):
+#   docker compose up -d
+#   docker compose logs -f   # view auto-generated credentials on first start
+#   docker exec -it oat-proxy oatop               # interactive TUI monitor (press k to switch kernel)
+#   docker exec oat-proxy oatkernel status        # kernel status
+#   docker exec oat-proxy oatkernel switch mihomo # switch kernel
+#   docker exec oat-proxy oatkernel update all    # pull latest kernels from GitHub
+#
+# Local macOS / Windows testing (where host networking isn't native):
+#   comment out `network_mode: host`, uncomment `ports:` below, and set
+#   OAT_PUBLIC_IP=* and OAT_WEB_TLS_MODE=self-signed
+
+services:
+  oat-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Once published to GHCR, replace `build:` above with:
+    # image: ghcr.io/oatcatx/oat-proxy:latest
+    container_name: oat-proxy
+    restart: unless-stopped
+    network_mode: host
+    # ports:
+    #   - "8443:8443/tcp"
+    #   - "8443:8443/udp"
+    #   - "8444:443/tcp"
+    environment:
+      # Initial proxy kernel: concord | mihomo | sing-box
+      OAT_KERNEL: "${OAT_KERNEL:-concord}"
+      # Leave OAT_PUBLIC_IP empty to auto-detect public/LAN IP; use "*" for wildcard self-signed local testing
+      OAT_PUBLIC_IP: "${OAT_PUBLIC_IP:-}"
+      OAT_PROXY_PORT: "${OAT_PROXY_PORT:-8443}"
+      OAT_WEB_PORT: "${OAT_WEB_PORT:-443}"
+      # auto (public IP/domain on 443 -> Let's Encrypt; private IP or non-443 -> self-signed) | acme | self-signed
+      OAT_WEB_TLS_MODE: "${OAT_WEB_TLS_MODE:-auto}"
+      OAT_ENABLE_WEB: "${OAT_ENABLE_WEB:-1}"
+      # Optional fixed credentials on first boot (leave empty to auto-generate random strong passwords)
+      # OAT_WEB_USER: "admin"
+      # OAT_WEB_PASSWORD: ""
+      # OAT_HY2_PASSWORD: ""
+      # OAT_TROJAN_PASSWORD: ""
+      # OAT_SNI: "oatproxy.internal"
+    volumes:
+      - ./config:/oat-proxy/config
+      - ./state:/oat-proxy/state

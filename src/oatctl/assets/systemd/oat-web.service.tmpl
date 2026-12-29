@@ -1,0 +1,45 @@
+[Unit]
+Description=OatProxy HTTPS dashboard on demand
+Requires=oat-web.socket
+PartOf=oat-web.socket
+After=oat-web.socket network-online.target oat-monitor.service oat-kernel.socket
+Wants=network-online.target oat-monitor.service oat-kernel.socket
+
+[Service]
+User=oat-web
+Group=oat-web
+SupplementaryGroups=oat-ctl
+LoadCredential=stats:__OAT_HOME__/config/proxy/stats.secret
+EnvironmentFile=__OAT_HOME__/config/web/public.env
+Environment=GOMEMLIMIT=10MiB GOMAXPROCS=1 OAT_STATE_DIR=__OAT_HOME__/state/web OAT_RUNTIME_DIR=/run/oat-monitor OAT_KERNEL_SOCK=/run/oat-kernel/switch.sock OAT_WEB_DIR=__OAT_HOME__/web
+ExecStartPre=+/usr/bin/install -d -o oat-web -g oat-web -m 0700 __OAT_HOME__/state/web
+ExecStart=__OAT_HOME__/bin/oatctl web --serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+UMask=0077
+MemoryHigh=24M
+MemoryMax=44M
+LimitNOFILE=128
+LimitCORE=0
+TasksMax=20
+CapabilityBoundingSet=
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=__OAT_HOME__/bin/oatctl
+BindReadOnlyPaths=-__OAT_HOME__/web
+BindPaths=__OAT_HOME__/state/web
+ReadWritePaths=__OAT_HOME__/state/web -/run/oat-kernel
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=true
+MemoryDenyWriteExecute=true

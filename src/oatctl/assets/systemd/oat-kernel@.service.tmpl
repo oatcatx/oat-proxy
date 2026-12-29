@@ -1,0 +1,10 @@
+[Unit]
+Description=OatProxy Kernel Switch Request Handler
+
+[Service]
+Type=simple
+ExecStart=__OAT_HOME__/bin/oatctl kernel --rpc
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutStartSec=25

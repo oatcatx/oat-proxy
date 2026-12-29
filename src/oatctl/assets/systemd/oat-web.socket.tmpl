@@ -1,0 +1,10 @@
+[Unit]
+Description=OatProxy HTTPS authenticated dashboard listener
+
+[Socket]
+ListenStream=0.0.0.0:__WEB_PORT__
+NoDelay=true
+Backlog=48
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,31 @@
+{{template "head" .}}
+<body class="auth-page">
+{{template "symbols" .}}
+<form method="POST" action="/theme" class="auth-theme inline-btn-form js-theme-form">
+  <input type="hidden" name="next" value="/login">
+  <button type="submit" class="icon" aria-label="Toggle light and dark mode" title="Toggle light and dark mode"><svg><use href="{{if .Dark}}#sun-icon{{else}}#moon-icon{{end}}"/></svg></button>
+</form>
+<main class="auth-card">
+  <div class="auth-brand">
+    <img src="/icon.svg" alt="" width="40" height="40">
+    <div>
+      <h1>{{template "brand"}}</h1>
+      <p>Sign in to continue</p>
+    </div>
+  </div>
+  {{if .ErrMsg}}<p class="alert" role="alert">{{.ErrMsg}}</p>{{end}}
+  <form method="POST" action="/login" class="auth-form" autocomplete="on">
+    <label class="field">
+      <span>Username</span>
+      <input name="username" type="text" autocomplete="username" required autofocus maxlength="32" value="{{.LoginUser}}" placeholder="admin">
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Enter password">
+    </label>
+    <button type="submit" class="btn-primary auth-submit">Sign in</button>
+  </form>
+  <div class="auth-foot"><svg><use href="#lock-icon"/></svg><span>HTTPS · Session Auth</span></div>
+</main>
+</body>
+</html>

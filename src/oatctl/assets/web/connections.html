@@ -1,0 +1,109 @@
+{{define "connections_live"}}
+  <section class="panel section-gap">
+    <div class="chartHead"><h2>Active clients</h2><span class="meta-inline">{{.ClientCount}}</span></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Client IP</th><th>Flows</th><th>Inbound</th><th>Protocols</th><th>Traffic</th><th class="col-act">Action</th></tr></thead>
+        <tbody>
+          {{if .ConnView.Clients}}
+            {{range .ConnView.Clients}}
+            <tr>
+              <td class="mono">{{.IP}}</td>
+              <td>{{.Flows}}</td>
+              <td>{{if .HY2}}HY2 {{.HY2}}{{end}}{{if and .HY2 .Trojan}} · {{end}}{{if .Trojan}}Trojan {{.Trojan}}{{end}}</td>
+              <td>{{if .TCP}}TCP {{.TCP}}{{end}}{{if and .TCP .UDP}} · {{end}}{{if .UDP}}UDP {{.UDP}}{{end}}</td>
+              <td class="mono">↓ {{fmtSize .Download}} · ↑ {{fmtSize .Upload}}</td>
+              <td class="col-act"><a href="/connections?confirm_ip={{.IP}}" class="btn-xs btn-danger-soft">Disconnect</a></td>
+            </tr>
+            {{end}}
+          {{else}}
+            <tr><td colspan="6" class="empty-row">{{if .ConnView.Supported}}No active proxy clients{{else}}Per-client listing unavailable on this kernel{{end}}</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel section-gap">
+    <div class="chartHead"><h2>Active flows</h2><span class="meta-inline">{{.FlowCount}}</span></div>
+    <div class="flow-table">
+      <div class="flow-head">
+        <span>Inbound</span>
+        <span>Net</span>
+        <span>Client</span>
+        <span>Target</span>
+        <span>Age</span>
+        <span>Traffic</span>
+        <span class="col-act">Action</span>
+      </div>
+      {{if .ConnView.Groups}}
+        {{range .ConnView.Groups}}
+          {{if gt .Count 1}}
+          <details class="flow-group" data-flow-group="{{.Key}}">
+            <summary class="flow-row is-group">
+              <span class="mono flow-inb">{{if .Inbound}}{{.Inbound}}{{else}}{{.Type}}{{end}}</span>
+              <span class="flow-net">{{.Network}}</span>
+              <span class="mono flow-cli">{{.SourceIP}}</span>
+              <span class="mono flow-tgt"><span class="flow-caret" aria-hidden="true"></span><span class="flow-target-text">{{.Target}}</span><span class="flow-count-chip">×{{.Count}}</span></span>
+              <span class="mono flow-age">{{.OldestAge}}</span>
+              <span class="mono flow-trf">↓ {{fmtSize .Download}} · ↑ {{fmtSize .Upload}}</span>
+              <span class="col-act"><a href="{{.CloseHref}}" class="btn-xs btn-danger-soft">Close ({{.Count}})</a></span>
+            </summary>
+            <div class="flow-children">
+              {{range .Flows}}
+              <div class="flow-child">
+                <span class="mono flow-cid">#{{.ID}}</span>
+                <span class="mono flow-csrc">{{.SourceIP}}{{if .SourcePort}}:{{.SourcePort}}{{end}}</span>
+                <span class="mono flow-cage">{{.Age}}</span>
+                <span class="mono flow-ctrf">↓ {{fmtSize .Download}} · ↑ {{fmtSize .Upload}}</span>
+                <span class="col-act"><a href="/connections?confirm_id={{.ID}}" class="btn-xs btn-danger-soft">Close</a></span>
+              </div>
+              {{end}}
+            </div>
+          </details>
+          {{else}}
+          <div class="flow-row">
+            <span class="mono flow-inb">{{if .Inbound}}{{.Inbound}}{{else}}{{.Type}}{{end}}</span>
+            <span class="flow-net">{{.Network}}</span>
+            <span class="mono flow-cli">{{.SourceIP}}{{if .SourcePort}}:{{.SourcePort}}{{end}}</span>
+            <span class="mono flow-tgt"><span class="flow-target-text">{{.Target}}</span><span class="flow-id-chip">#{{.SingleID}}</span></span>
+            <span class="mono flow-age">{{.OldestAge}}</span>
+            <span class="mono flow-trf">↓ {{fmtSize .Download}} · ↑ {{fmtSize .Upload}}</span>
+            <span class="col-act"><a href="{{.CloseHref}}" class="btn-xs btn-danger-soft">Close</a></span>
+          </div>
+          {{end}}
+        {{end}}
+      {{else}}
+        <div class="flow-empty">{{if .ConnView.Supported}}No active flows{{else}}Flow listing unavailable on this kernel{{end}}</div>
+      {{end}}
+    </div>
+  </section>
+{{end}}
+
+{{template "head" .}}
+<body data-page="connections">
+{{template "symbols" .}}
+{{template "topbar" .}}
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <div class="title"><h1>Connections</h1><span id="conn-count-badge" class="badge ok">{{.ConnCountText}}</span></div>
+      <p class="meta">Kernel: <span id="conn-engine">{{if .Engine}}{{.Engine}}{{else}}unknown{{end}}</span><i></i>Admin connection control</p>
+    </div>
+    <div class="controls">
+      <a id="conn-refresh-btn" href="/connections" class="btn-secondary">Refresh</a>
+      <a href="/connections?confirm_all=1" class="btn-danger">Disconnect all</a>
+    </div>
+  </section>
+
+  {{template "alerts" .}}
+
+  <div id="connections-live">
+    {{template "connections_live" .}}
+  </div>
+
+  {{template "footer" .}}
+</main>
+{{template "confirm" .}}
+</body>
+</html>

@@ -1,0 +1,46 @@
+[Unit]
+Description=OatProxy traffic collector (concord / mihomo / sing-box)
+After=network-online.target concord.service mihomo.service sing-box.service
+Wants=network-online.target
+
+[Service]
+User=oat-monitor
+Group=oat-monitor
+RuntimeDirectory=oat-monitor
+RuntimeDirectoryMode=0755
+LoadCredential=stats:__OAT_HOME__/config/proxy/stats.secret
+EnvironmentFile=-__OAT_HOME__/config/web/public.env
+Environment=OAT_STATE_DIR=__OAT_HOME__/state/monitor
+ExecStartPre=+/usr/bin/install -d -o oat-monitor -g oat-monitor -m 0700 __OAT_HOME__/state/monitor __OAT_HOME__/state/monitor/journal
+ExecStart=__OAT_HOME__/bin/oatop --collect
+Restart=always
+RestartSec=3
+MemoryHigh=16M
+MemoryMax=36M
+TasksMax=16
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost 169.254.169.254/32 100.100.100.200/32 169.254.0.23/32
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=__OAT_HOME__/bin/oatop
+BindPaths=__OAT_HOME__/state/monitor
+ReadWritePaths=__OAT_HOME__/state/monitor
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+PrivateDevices=true
+PrivateTmp=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+.git
+.gitignore
+.DS_Store
+._*
+config/
+state/
+bin/
+web/
+src/dist/
+src/oatop/target/
+*.tar.gz
+*.sha256
